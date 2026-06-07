@@ -77,8 +77,8 @@ export default function LoginPage() {
         playsInline
         style={{
           objectFit: 'cover',
-          width: '100vw',
-          height: '100vh',
+          width: '100%',
+          height: '100%',
           position: 'fixed',
           top: 0,
           left: 0,
@@ -88,19 +88,6 @@ export default function LoginPage() {
         <source src="/log/log.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
-
-      {/* Cover Watermark */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          right: 0,
-          width: '200px',
-          height: '60px',
-          background: '#050505',
-          zIndex: 2
-        }}
-      />
 
       {/* Dark Overlay */}
       <div
