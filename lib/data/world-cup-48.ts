@@ -49,7 +49,7 @@ export const TEAM_FLAGS: Record<string, string> = {
   "Brazil": "🇧🇷",
   "Morocco": "🇲🇦",
   "Haiti": "🇭🇹",
-  "Scotland": "🇸🇱",
+  "Scotland": "�",
   // Group D
   "USA": "🇺🇸",
   "Paraguay": "🇵🇾",
@@ -91,7 +91,7 @@ export const TEAM_FLAGS: Record<string, string> = {
   "Uzbekistan": "🇺🇿",
   "Colombia": "🇨🇴",
   // Group L
-  "England": "🇪🇬",
+  "England": "�",
   "Croatia": "🇭🇷",
   "Ghana": "🇬🇭",
   "Panama": "🇵🇦",
@@ -115,7 +115,7 @@ const GROUPS: StaticGroup[] = [
     { name: "Brazil",   flag: "🇧🇷", code: "BRA" },
     { name: "Morocco",  flag: "🇲🇦", code: "MAR" },
     { name: "Haiti",    flag: "🇭🇹", code: "HAI" },
-    { name: "Scotland", flag: "🇸🇱", code: "SCO" },
+    { name: "Scotland", flag: "�", code: "SCO" },
   ]},
   { group: "Group D", teams: [
     { name: "USA",       flag: "🇺🇸", code: "USA" },
@@ -166,7 +166,7 @@ const GROUPS: StaticGroup[] = [
     { name: "Colombia",  flag: "🇨🇴", code: "COL" },
   ]},
   { group: "Group L", teams: [
-    { name: "England", flag: "🇪🇬", code: "ENG" },
+    { name: "England", flag: "�", code: "ENG" },
     { name: "Croatia", flag: "🇭🇷", code: "CRO" },
     { name: "Ghana",   flag: "🇬🇭", code: "GHA" },
     { name: "Panama",  flag: "🇵🇦", code: "PAN" },

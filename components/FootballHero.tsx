@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCountdownDetailed } from "@/components/useCountdown";
-import { STATIC_FIXTURES, TEAM_FLAGS, formatIstTime } from "@/lib/data/world-cup-48";
+import { STATIC_FIXTURES, TEAM_FLAGS } from "@/lib/data/world-cup-48";
 
 const FRAME_COUNT = 182;
 const BACKGROUND = "#050505";
@@ -111,10 +112,19 @@ function HeroCountdown() {
 }
 
 function StoryText({ beat, progress }: { beat: StoryBeat; progress: SmoothProgress }) {
+  const router = useRouter();
   const [start, end] = beat.range;
   const entryStart = start === 0 ? 0 : start;
-  const opacity = useTransform(progress, start === 0 ? [0, end - 0.1, end] : [entryStart, start + 0.1, end - 0.1, end], start === 0 ? [1, 1, 0] : [0, 1, 1, 0]);
-  const y = useTransform(progress, start === 0 ? [0, end - 0.1, end] : [entryStart, start + 0.1, end - 0.1, end], start === 0 ? [0, 0, -20] : [20, 0, 0, -20]);
+  const opacity = useTransform(
+    progress,
+    start === 0 ? [0, end - 0.1, end] : [entryStart, start + 0.1, end - 0.1, end],
+    start === 0 ? [1, 1, 0] : [0, 1, 1, 0]
+  );
+  const y = useTransform(
+    progress,
+    start === 0 ? [0, end - 0.1, end] : [entryStart, start + 0.1, end - 0.1, end],
+    start === 0 ? [0, 0, -20] : [20, 0, 0, -20]
+  );
 
   const alignment = {
     center: "mx-auto max-w-[min(92vw,1040px)] text-center items-center",
@@ -122,32 +132,47 @@ function StoryText({ beat, progress }: { beat: StoryBeat; progress: SmoothProgre
     right: "ml-auto max-w-[min(86vw,700px)] text-right items-end"
   }[beat.align];
 
-  // Capture href directly from beat
   const href = beat.href;
+
+  const titleStyles = {
+    WebkitTextStroke: "2px white" as const,
+    paintOrder: "stroke fill" as const,
+    textShadow: "0 0 30px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,0.8)",
+  };
 
   return (
     <motion.section
-      style={{ opacity, y }}
-      className={`pointer-events-none absolute inset-0 z-20 flex flex-col justify-center px-5 md:px-16 lg:px-24 ${alignment}`}
+      style={{ opacity, y, pointerEvents: "none" }}
+      className={`absolute inset-0 z-20 flex flex-col justify-center px-5 md:px-16 lg:px-24 ${alignment}`}
     >
       <p className="mb-4 text-xs font-medium uppercase tracking-[0.34em] text-white/45 md:text-sm">
         {beat.eyebrow}
       </p>
+
       {href ? (
-        <Link
-          href={href}
-          className="pointer-events-auto max-w-full text-balance text-6xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-9xl transition-opacity duration-200 inline-block"
-          style={{ WebkitTextStroke: "2px white", paintOrder: "stroke fill", textShadow: "0 0 30px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,0.8)" }}
-          onMouseEnter={e => e.currentTarget.style.opacity = '0.7'}
-          onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+        <button
+          style={{ pointerEvents: "auto", display: "inline-block", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+          onClick={(e) => {
+            e.stopPropagation();
+            router.push(href);
+          }}
         >
-          {beat.title}
-        </Link>
+          <h1
+            className="max-w-full text-balance text-6xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-9xl transition-opacity duration-200 hover:opacity-70"
+            style={titleStyles}
+          >
+            {beat.title}
+          </h1>
+        </button>
       ) : (
-        <h1 className="max-w-full text-balance text-6xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-9xl" style={{ WebkitTextStroke: "2px white", paintOrder: "stroke fill", textShadow: "0 0 30px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,0.8)" }}>
+        <h1
+          className="max-w-full text-balance text-6xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-9xl"
+          style={titleStyles}
+        >
           {beat.title}
         </h1>
       )}
+
       <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-white/60 md:mt-8 md:text-xl">
         {beat.copy}
       </p>
@@ -168,25 +193,23 @@ function EndSection({ progress }: { progress: SmoothProgress }) {
     >
       <div className="max-w-2xl w-full">
         <h2 className="text-center text-sm font-semibold uppercase tracking-[0.2em] text-white/50 mb-6">Next Match</h2>
-        
         <div className="rounded-xl border border-white/10 bg-black/80 p-8 mb-6">
           <div className="text-center text-sm text-white/40 truncate mb-4">{nextMatch?.venue}</div>
           <div className="flex items-center justify-between gap-4 mb-6">
             <div className="flex flex-col items-center gap-2 flex-1">
-              <span className="text-4xl">{TEAM_FLAGS[nextMatch?.homeCode] ?? "🏳"}</span>
+              <span className="text-4xl">{TEAM_FLAGS[nextMatch?.home] ?? "🏳"}</span>
               <span className="text-center text-white/70">{nextMatch?.home}</span>
             </div>
             <span className="text-white/30 text-xl font-bold">VS</span>
             <div className="flex flex-col items-center gap-2 flex-1">
-              <span className="text-4xl">{TEAM_FLAGS[nextMatch?.awayCode] ?? "🏳"}</span>
+              <span className="text-4xl">{TEAM_FLAGS[nextMatch?.away] ?? "🏳"}</span>
               <span className="text-center text-white/70">{nextMatch?.away}</span>
             </div>
           </div>
-          <div className="text-center text-sm text-white/60">{nextMatch?.dateIST} IST</div>
+          <div className="text-center text-sm text-white/60">{nextMatch?.city} · {nextMatch?.venue}</div>
         </div>
-
         <div className="grid grid-cols-3 gap-3">
-          {[['Total Goals', '0'], ['Matches Played', '0'], ['Remaining', '104']].map(([label, val]) => (
+          {[["Total Goals", "0"], ["Matches Played", "0"], ["Remaining", "104"]].map(([label, val]) => (
             <div key={label} className="rounded-xl border border-white/10 bg-black/80 p-4 text-center">
               <div className="text-2xl font-bold text-white">{val}</div>
               <div className="mt-1 text-[0.6rem] uppercase tracking-widest text-white/40">{label}</div>
@@ -223,6 +246,8 @@ export default function FootballHero() {
   const currentFrameRef = useRef(0);
   const [loadProgress, setLoadProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
+  const router = useRouter();
 
   const { scrollYProgress } = useScroll({ target: wrapperRef, offset: ["start start", "end end"] });
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
@@ -231,83 +256,63 @@ export default function FootballHero() {
   const drawFrame = useCallback((frameIndex: number) => {
     const canvas = canvasRef.current;
     const image = framesRef.current[frameIndex];
-
     if (!canvas || !image || !image.complete || image.naturalWidth === 0) return;
-
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
-
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.max(1, Math.floor(rect.width * dpr));
     const height = Math.max(1, Math.floor(rect.height * dpr));
-
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
     }
-
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.fillStyle = BACKGROUND;
     ctx.fillRect(0, 0, width, height);
-
     const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
     const drawWidth = image.naturalWidth * scale;
     const drawHeight = image.naturalHeight * scale;
     const x = (width - drawWidth) / 2;
     const y = (height - drawHeight) / 2;
-
     ctx.drawImage(image, x, y, drawWidth, drawHeight);
   }, []);
 
-  const scheduleDraw = useCallback(
-    (frameIndex: number) => {
-      currentFrameRef.current = frameIndex;
-      if (rafRef.current !== null) return;
-
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = null;
-        drawFrame(currentFrameRef.current);
-      });
-    },
-    [drawFrame]
-  );
+  const scheduleDraw = useCallback((frameIndex: number) => {
+    currentFrameRef.current = frameIndex;
+    if (rafRef.current !== null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      drawFrame(currentFrameRef.current);
+    });
+  }, [drawFrame]);
 
   useEffect(() => {
     let cancelled = false;
     let loaded = 0;
     const images: HTMLImageElement[] = [];
-
     for (let i = 0; i < FRAME_COUNT; i += 1) {
       const img = new Image();
       img.decoding = "async";
       img.src = frameSrc(i);
-
       const markLoaded = () => {
         if (cancelled) return;
         loaded += 1;
-        const nextProgress = Math.round((loaded / FRAME_COUNT) * 100);
-        setLoadProgress(nextProgress);
-
+        setLoadProgress(Math.round((loaded / FRAME_COUNT) * 100));
         if (loaded === FRAME_COUNT) {
           framesRef.current = images;
           setIsLoaded(true);
           scheduleDraw(0);
         }
       };
-
       img.onload = markLoaded;
       img.onerror = markLoaded;
       images.push(img);
     }
-
     return () => {
       cancelled = true;
-      images.forEach((img) => {
-        img.onload = null;
-        img.onerror = null;
-      });
+      images.forEach((img) => { img.onload = null; img.onerror = null; });
     };
   }, [scheduleDraw]);
 
@@ -318,12 +323,18 @@ export default function FootballHero() {
   });
 
   useEffect(() => {
-    if (!isLoaded) return;
+    const unsubscribe = smoothProgress.on('change', (v: number) => {
+      const active = beats.find(b => b.href && v >= b.range[0] && v <= b.range[1]);
+      setActiveHref(active?.href || null);
+    });
+    return unsubscribe;
+  }, [smoothProgress]);
 
+  useEffect(() => {
+    if (!isLoaded) return;
     const onResize = () => scheduleDraw(currentFrameRef.current);
     window.addEventListener("resize", onResize, { passive: true });
     scheduleDraw(currentFrameRef.current);
-
     return () => {
       window.removeEventListener("resize", onResize);
       if (rafRef.current !== null) {
@@ -336,26 +347,22 @@ export default function FootballHero() {
   const particles = useMemo(() => Array.from({ length: 22 }, (_, index) => index), []);
 
   return (
-    <div ref={wrapperRef} className="relative h-[1200vh] bg-[#050505]">
+    <>
+      <div ref={wrapperRef} className="relative h-[1200vh] bg-[#050505]">
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050505]">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full bg-[#050505]" aria-hidden="true" />
-
         <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_50%_18%,rgba(255,255,255,0.12),transparent_23%),linear-gradient(180deg,rgba(5,5,5,0.08),rgba(5,5,5,0.36)_72%,#050505)]" />
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-36 bg-[linear-gradient(180deg,#050505,rgba(5,5,5,0))]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44 bg-[linear-gradient(0deg,#050505,rgba(5,5,5,0))]" />
-
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
           {particles.map((item) => (
             <AtmosphereParticle key={item} index={item} progress={smoothProgress} />
           ))}
         </div>
-
         {beats.map((beat) => (
           <StoryText key={beat.title || `final-${beat.range[0]}`} beat={beat} progress={smoothProgress} />
         ))}
-
         <EndSection progress={smoothProgress} />
-
         <motion.div
           style={{ opacity: scrollIndicatorOpacity }}
           className="pointer-events-none absolute bottom-8 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-3 text-[0.68rem] font-medium uppercase tracking-[0.32em] text-white/45"
@@ -367,7 +374,6 @@ export default function FootballHero() {
             className="h-12 w-px bg-gradient-to-b from-white/0 via-white/60 to-white/0"
           />
         </motion.div>
-
         <motion.div
           initial={false}
           animate={{ opacity: isLoaded ? 0 : 1, pointerEvents: isLoaded ? "none" : "auto" }}
@@ -389,5 +395,18 @@ export default function FootballHero() {
         </motion.div>
       </div>
     </div>
+
+    {/* Navigation overlay — outside scroll wrapper */}
+    {activeHref && (
+      <button
+        className="fixed inset-0 z-50 bg-transparent cursor-pointer"
+        onClick={() => {
+          window.location.href = activeHref;
+        }}
+        aria-hidden="true"
+        style={{ pointerEvents: 'auto' }}
+      />
+    )}
+    </>
   );
 }

@@ -3,4 +3,4 @@ node_modules
 .env
 .env.local
 dist
-build
+buildgit push origin main --force

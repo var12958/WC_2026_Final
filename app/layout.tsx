@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import MascotWidget from "@/components/MascotWidget";
+import { AuthProvider } from "@/components/AuthProvider";
+import LayoutContent from "@/components/LayoutContent";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400", "700", "900"] });
@@ -16,9 +18,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={inter.className}>
-        <AnimatedBackground />
-        <AppShell>{children}</AppShell>
-        <MascotWidget />
+        <AuthProvider>
+          <LayoutContent>
+            <AnimatedBackground />
+            <AppShell>{children}</AppShell>
+            <MascotWidget />
+          </LayoutContent>
+        </AuthProvider>
       </body>
     </html>
   );
