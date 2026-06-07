@@ -95,10 +95,13 @@ export default function LivePage() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
+    const cursorImg = new Image();
+    cursorImg.src = "/cursor/football-cursor.cur";
+    const cursorSize = 10;
+
     const sparks = Array.from({ length: 120 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 2 + 0.5,
       alpha: Math.random(),
       alphaDir: Math.random() > 0.5 ? 1 : -1,
       speed: Math.random() * 0.3 + 0.1,
@@ -108,16 +111,22 @@ export default function LivePage() {
     function draw() {
       ctx!.clearRect(0, 0, canvas.width, canvas.height);
       for (const s of sparks) {
-        ctx!.beginPath();
-        ctx!.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx!.fillStyle = `rgba(255,255,255,${s.alpha})`;
-        ctx!.fill();
+        ctx!.globalAlpha = s.alpha;
+        if (cursorImg.complete) {
+          ctx!.drawImage(cursorImg, s.x - cursorSize / 2, s.y - cursorSize / 2, cursorSize, cursorSize);
+        } else {
+          ctx!.beginPath();
+          ctx!.arc(s.x, s.y, 3, 0, Math.PI * 2);
+          ctx!.fillStyle = `rgba(255,255,255,${s.alpha})`;
+          ctx!.fill();
+        }
         s.y -= s.speed;
         s.alpha += s.alphaDir * 0.008;
         if (s.alpha > 1) s.alphaDir = -1;
         if (s.alpha < 0) s.alphaDir = 1;
         if (s.y < -10) s.y = canvas.height + 10;
       }
+      ctx!.globalAlpha = 1;
       raf = requestAnimationFrame(draw);
     }
     draw();

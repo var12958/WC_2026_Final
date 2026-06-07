@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCountdownDetailed } from "@/components/useCountdown";
+import { STATIC_FIXTURES, TEAM_FLAGS, formatIstTime } from "@/lib/data/world-cup-48";
 
 const FRAME_COUNT = 182;
 const BACKGROUND = "#050505";
@@ -18,6 +20,7 @@ type StoryBeat = {
   title: string;
   copy: string;
   range: [number, number];
+  href?: string;
 };
 
 type SmoothProgress = ReturnType<typeof useSpring>;
@@ -28,9 +31,63 @@ const beats: StoryBeat[] = [
     eyebrow: "Awakening",
     title: "WORLD CUP 2026",
     copy: "Every legend begins in silence.",
-    range: [0, 0.2]
+    range: [0, 0.12]
   },
-
+  {
+    align: "center",
+    eyebrow: "Match Schedule",
+    title: "SCHEDULE",
+    copy: "All 104 matches. Every kickoff time in IST.",
+    range: [0.13, 0.25],
+    href: "/schedule"
+  },
+  {
+    align: "center",
+    eyebrow: "Live Action",
+    title: "LIVE",
+    copy: "Real-time scores. Every goal as it happens.",
+    range: [0.26, 0.38],
+    href: "/live"
+  },
+  {
+    align: "center",
+    eyebrow: "Group Tables",
+    title: "STANDINGS",
+    copy: "Track every team across all 12 groups.",
+    range: [0.39, 0.51],
+    href: "/standings"
+  },
+  {
+    align: "center",
+    eyebrow: "Fan Picks",
+    title: "PREDICTIONS",
+    copy: "Vote. Compete. Prove you know football.",
+    range: [0.52, 0.64],
+    href: "/predictions"
+  },
+  {
+    align: "center",
+    eyebrow: "Your Side",
+    title: "MY TEAM",
+    copy: "Pick your nation. Follow every match.",
+    range: [0.65, 0.77],
+    href: "/myteam"
+  },
+  {
+    align: "center",
+    eyebrow: "Numbers Game",
+    title: "STATS",
+    copy: "Golden Boot race. Player stats. Top performers.",
+    range: [0.78, 0.90],
+    href: "/stats"
+  },
+  {
+    align: "center",
+    eyebrow: "",
+    title: "",
+    copy: "",
+    range: [0.88, 1.0]
+  },
 ];
 
 const OPENING_MATCH = "2026-06-11T00:00:00Z";
@@ -65,6 +122,9 @@ function StoryText({ beat, progress }: { beat: StoryBeat; progress: SmoothProgre
     right: "ml-auto max-w-[min(86vw,700px)] text-right items-end"
   }[beat.align];
 
+  // Capture href directly from beat
+  const href = beat.href;
+
   return (
     <motion.section
       style={{ opacity, y }}
@@ -73,13 +133,67 @@ function StoryText({ beat, progress }: { beat: StoryBeat; progress: SmoothProgre
       <p className="mb-4 text-xs font-medium uppercase tracking-[0.34em] text-white/45 md:text-sm">
         {beat.eyebrow}
       </p>
-      <h1 className="max-w-full text-balance text-6xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-9xl" style={{ WebkitTextStroke: "2px white", paintOrder: "stroke fill", textShadow: "0 0 30px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,0.8)" }}>
-        {beat.title}
-      </h1>
+      {href ? (
+        <Link
+          href={href}
+          className="pointer-events-auto max-w-full text-balance text-6xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-9xl transition-opacity duration-200 inline-block"
+          style={{ WebkitTextStroke: "2px white", paintOrder: "stroke fill", textShadow: "0 0 30px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,0.8)" }}
+          onMouseEnter={e => e.currentTarget.style.opacity = '0.7'}
+          onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+        >
+          {beat.title}
+        </Link>
+      ) : (
+        <h1 className="max-w-full text-balance text-6xl font-black uppercase leading-[0.88] tracking-normal text-white sm:text-7xl md:text-9xl" style={{ WebkitTextStroke: "2px white", paintOrder: "stroke fill", textShadow: "0 0 30px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,0.8)" }}>
+          {beat.title}
+        </h1>
+      )}
       <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-white/60 md:mt-8 md:text-xl">
         {beat.copy}
       </p>
       {beat.title === "WORLD CUP 2026" && <HeroCountdown />}
+    </motion.section>
+  );
+}
+
+function EndSection({ progress }: { progress: SmoothProgress }) {
+  const opacity = useTransform(progress, [0.88, 0.95], [0, 1]);
+  const y = useTransform(progress, [0.88, 0.95], [40, 0]);
+  const nextMatch = STATIC_FIXTURES[0];
+
+  return (
+    <motion.section
+      style={{ opacity, y }}
+      className="pointer-events-auto absolute inset-0 z-20 flex flex-col justify-center items-center px-5 md:px-16 lg:px-24"
+    >
+      <div className="max-w-2xl w-full">
+        <h2 className="text-center text-sm font-semibold uppercase tracking-[0.2em] text-white/50 mb-6">Next Match</h2>
+        
+        <div className="rounded-xl border border-white/10 bg-black/80 p-8 mb-6">
+          <div className="text-center text-sm text-white/40 truncate mb-4">{nextMatch?.venue}</div>
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <div className="flex flex-col items-center gap-2 flex-1">
+              <span className="text-4xl">{TEAM_FLAGS[nextMatch?.homeCode] ?? "🏳"}</span>
+              <span className="text-center text-white/70">{nextMatch?.home}</span>
+            </div>
+            <span className="text-white/30 text-xl font-bold">VS</span>
+            <div className="flex flex-col items-center gap-2 flex-1">
+              <span className="text-4xl">{TEAM_FLAGS[nextMatch?.awayCode] ?? "🏳"}</span>
+              <span className="text-center text-white/70">{nextMatch?.away}</span>
+            </div>
+          </div>
+          <div className="text-center text-sm text-white/60">{nextMatch?.dateIST} IST</div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          {[['Total Goals', '0'], ['Matches Played', '0'], ['Remaining', '104']].map(([label, val]) => (
+            <div key={label} className="rounded-xl border border-white/10 bg-black/80 p-4 text-center">
+              <div className="text-2xl font-bold text-white">{val}</div>
+              <div className="mt-1 text-[0.6rem] uppercase tracking-widest text-white/40">{label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </motion.section>
   );
 }
@@ -222,7 +336,7 @@ export default function FootballHero() {
   const particles = useMemo(() => Array.from({ length: 22 }, (_, index) => index), []);
 
   return (
-    <div ref={wrapperRef} className="relative h-[400vh] bg-[#050505]">
+    <div ref={wrapperRef} className="relative h-[1200vh] bg-[#050505]">
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050505]">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full bg-[#050505]" aria-hidden="true" />
 
@@ -237,8 +351,10 @@ export default function FootballHero() {
         </div>
 
         {beats.map((beat) => (
-          <StoryText key={beat.title} beat={beat} progress={smoothProgress} />
+          <StoryText key={beat.title || `final-${beat.range[0]}`} beat={beat} progress={smoothProgress} />
         ))}
+
+        <EndSection progress={smoothProgress} />
 
         <motion.div
           style={{ opacity: scrollIndicatorOpacity }}

@@ -86,6 +86,7 @@ export default function SchedulePage() {
   return (
     <div ref={scrollRef} className="min-h-screen">
       <FootballScrollBg scrollRef={scrollRef} />
+      <div className="fixed bottom-0 right-0 w-64 h-64 bg-gradient-to-tl from-[#050505] to-transparent pointer-events-none z-40" />
       <PageFrame eyebrow="World Cup 2026" title="Schedule">
         <div className="space-y-10">
           {sortedDates.map((dateKey) => (
