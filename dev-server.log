@@ -1,0 +1,19 @@
+
+> dev
+> next dev
+
+  ▲ Next.js 14.2.30
+  - Local:        http://localhost:3000
+
+ ✓ Starting...
+ ✓ Ready in 1619ms
+ ○ Compiling / ...
+ ✓ Compiled / in 5.3s (1328 modules)
+ GET / 200 in 5536ms
+ ✓ Compiled /_not-found in 263ms (1322 modules)
+ GET /sw.js 404 in 350ms
+ ✓ Compiled in 224ms (668 modules)
+ ✓ Compiled in 126ms (668 modules)
+ ✓ Compiled in 243ms (668 modules)
+
+c:\Users\Varun\Desktop\wc_final>

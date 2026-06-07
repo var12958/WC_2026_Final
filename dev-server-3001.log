@@ -1,0 +1,28 @@
+
+> dev
+> next dev --hostname 127.0.0.1 --port 3001
+
+  ▲ Next.js 14.2.30
+  - Local:        http://127.0.0.1:3001
+  - Network:      http://127.0.0.1:3001
+
+ ✓ Starting...
+ ✓ Ready in 1710ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1586ms (1301 modules)
+ GET / 200 in 2130ms
+ ○ Compiling /schedule ...
+ ✓ Compiled /schedule in 709ms (1315 modules)
+ ✓ Compiled /live in 333ms (1321 modules)
+ ✓ Compiled /standings in 293ms (1327 modules)
+ ✓ Compiled /predictions in 300ms (1333 modules)
+ ○ Compiling /myteam ...
+ ✓ Compiled /myteam in 879ms (1372 modules)
+ ✓ Compiled /stats in 391ms (1378 modules)
+ ✓ Compiled in 2.8s (1378 modules)
+ ✓ Compiled in 2.1s (1365 modules)
+ ✓ Compiled in 491ms (1379 modules)
+ ✓ Compiled in 430ms (1379 modules)
+ ✓ Compiled in 260ms (699 modules)
+ ✓ Compiled in 511ms (1382 modules)
+ ✓ Compiled in 442ms (702 modules)
